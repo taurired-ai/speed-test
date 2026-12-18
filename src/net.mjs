@@ -25,9 +25,11 @@ export function fromTrace(text) {
 const answerOf = e => ({ id: "test", group: "web", ip: e.ip, org: e.org || "", asn: e.asn || null, family: e.ip.includes(":") ? 6 : 4 });
 
 // The core's single-exit verdict — direct, proxy or unknown — and the reasons behind it, each { k, ...values }:
-//   r_tz   the device's time zone is in one country, the exit in another (Hong Kong and Macau count as China's)
-//   r_dc   the exit is on a data-center network
-//   r_vpn  the exit is on a VPN provider's network
+//   r_tz    the device's time zone is in one country, the exit in another (Hong Kong and Macau count as China's)
+//   r_dc    the exit is on a data-center network
+//   r_vpn   the exit is on a VPN provider's network
+//   r_proxy the classification data marks the exit as a proxy
+//   A lone ISP exit has no local-path evidence, so its verdict is unknown rather than direct.
 // (r_warp, r_rtc and r_fam need inputs this page doesn't have.)
 export function egress(exit, { tz = "", warp = "" } = {}) {
   const answers = exit && exit.ip ? [answerOf(exit)] : [];

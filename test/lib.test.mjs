@@ -64,9 +64,9 @@ test("the exit, and signs it isn't the visitor's own line", () => {
     { ip: "1.2.3.4", cc: "JP", city: "Tokyo", asn: 2516, org: "KDDI", colo: "NRT", coloCity: "", coloCc: "", http: "HTTP/2" });
   assert.equal(fromMe(null), null);
   assert.deepEqual(fromTrace("fl=1\nip=1.2.3.4\nloc=XX\ncolo=NRT\n"), { ip: "1.2.3.4", cc: "", city: "", asn: null, org: "", colo: "NRT", coloCity: "", coloCc: "", http: "" });
-  assert.equal(egress(e, { tz: "Asia/Shanghai" }).verdict, "direct", "home line in China");
+  assert.equal(egress(e, { tz: "Asia/Shanghai" }).verdict, "unknown", "a lone ISP exit has no local-path evidence");
   assert.deepEqual(egress(e, { tz: "Asia/Shanghai" }).reasons, []);
-  assert.equal(egress({ ...e, cc: "HK" }, { tz: "Asia/Shanghai" }).verdict, "direct", "Hong Kong counts as China's");
+  assert.equal(egress({ ...e, cc: "HK" }, { tz: "Asia/Shanghai" }).verdict, "unknown", "Hong Kong counts as China's for the time zone");
   const dc = egress({ ...e, cc: "JP", org: "Vultr Holdings LLC", asn: 20473 }, { tz: "Asia/Shanghai" });
   assert.equal(dc.verdict, "proxy");
   assert.deepEqual(dc.reasons.map(r => r.k), ["r_dc", "r_tz"]);
@@ -79,7 +79,7 @@ test("the exit, and signs it isn't the visitor's own line", () => {
   assert.equal(cf.verdict, "proxy", "Cloudflare's ASN is a proxy exit with no WARP answer");
   assert.deepEqual(cf.reasons.map(r => r.k), ["r_dc"]);
   const riyadh = egress({ ...e, cc: "SA", org: "STC", asn: 25019 }, { tz: "Asia/Riyadh" });
-  assert.equal(riyadh.verdict, "direct", "the core's fuller time-zone table knows Riyadh");
+  assert.equal(riyadh.verdict, "unknown", "the core's fuller time-zone table knows Riyadh, but ISP alone is not direct");
   assert.deepEqual(riyadh.reasons, []);
   assert.equal(egress(fromTrace("ip=1.2.3.4\nloc=JP\n"), {}).verdict, "unknown", "an address alone is not 'direct'");
   assert.equal(egress(null).verdict, "unknown");
@@ -135,9 +135,9 @@ test("the ms-rtc keys are comma lists, the mainland point first", async () => {
 
 test("the vendored egress core says which commit it came from", async () => {
   const s = await readFile(new URL("../src/egress.js", import.meta.url), "utf8");
-  assert.match(s, /^\/\/ vendored from 1ms\.dog\/src\/egress\.js VERSION 9 \(0405a7c\)/);
+  assert.match(s, /^\/\/ vendored from 1ms\.dog\/src\/egress\.js VERSION 10 \(5f7b5cf\)/);
   const { VERSION, classify, tzCountry } = await import("../src/egress.js");
-  assert.equal(VERSION, "9");
+  assert.equal(VERSION, "10");
   assert.equal(classify({ mode: "single" }).verdict, "unknown", "no answers: nothing is assumed");
   // a zone keeps the country of its place (VERSION 5 mapped links' targets and got these wrong), while the
   // backward links whose target is on another continent keep their hand-corrected country

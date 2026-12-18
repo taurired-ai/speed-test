@@ -376,7 +376,8 @@ import { udp, quic, compareSides, SIGS, WTS } from "./rtc.mjs";
   const orgOf = r => esc(r.org || "") + (r.asn ? " (AS" + r.asn + ")" : "");
   const reasonText = r => r.k === "r_tz" ? t("r_tz", { a: esc(country(r.home)), b: esc(country(r.cc)) })
     : r.k === "r_vpn" ? t("r_vpn", { org: orgOf(r) })
-      : r.k === "r_dc" ? t("r_dc", { org: orgOf(r) }) : "";
+      : r.k === "r_proxy" ? t("r_proxy", { org: orgOf(r) })
+        : r.k === "r_dc" ? t("r_dc", { org: orgOf(r) }) : "";
   // the warnings, the way out (the rules), and where to see which IP each site gets (EgressLens, on 1ms.dog)
   function warnHTML() {
     if (!NET.reasons.length) return "";
